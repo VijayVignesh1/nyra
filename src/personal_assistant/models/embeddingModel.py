@@ -5,7 +5,10 @@ import numpy as np
 import torch
 from sentence_transformers import SentenceTransformer
 
+from personal_assistant.logging_config import setup_logger
 from personal_assistant.models.base import BaseEmbeddingModel
+
+logger = setup_logger()
 
 
 class embeddingModel(BaseEmbeddingModel):
@@ -36,7 +39,7 @@ class embeddingModel(BaseEmbeddingModel):
             )
 
         except (OSError, ValueError):
-            print(f"Model {model_name} not found locally. Downloading...")
+            logger.info(f"Model {model_name} not found locally. Downloading...")
 
             self.model = SentenceTransformer(
                 model_name,

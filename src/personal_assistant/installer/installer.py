@@ -79,7 +79,7 @@ def install( dev: bool) -> None:
     ollama_installed = install_ollama()
 
     if not ollama_installed:
-        print(
+        logger.error(
             "Ollama is not installed. "
             "Please install Ollama manually from https://ollama.com/download"
         )
@@ -156,7 +156,7 @@ def main() -> None:
     # macOS: Never run the installer as root.
     if platform.system() == "Darwin":
         if os.geteuid() == 0:
-            print(
+            logger.error(
                 "Please run the installer without sudo. "
                 "Homebrew and Docker Desktop must be installed "
                 "as your normal user."

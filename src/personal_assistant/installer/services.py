@@ -269,7 +269,7 @@ def install_ollama() -> bool:
 
     # Check whether Ollama is already installed
     if shutil.which("ollama"):
-        print("Ollama is already installed.")
+        logger.info("Ollama is already installed.")
         
         # Start Ollama only if the daemon isn't running
         try:
@@ -279,12 +279,12 @@ def install_ollama() -> bool:
                 check=True,
                 timeout=5
             )
-            print("Ollama daemon is already running.")
+            logger.info("Ollama daemon is already running.")
             return True
         except (subprocess.CalledProcessError,
                 subprocess.TimeoutExpired,
                 OSError):
-            print("Starting Ollama daemon...")
+            logger.info("Starting Ollama daemon...")
             subprocess.Popen(
                 ["ollama", "serve"],
                 stdout=subprocess.DEVNULL,
@@ -293,7 +293,7 @@ def install_ollama() -> bool:
             )
             return True
 
-    print(f"Installing Ollama on {system}...")
+    logger.info("Installing Ollama on %s...", system)
 
     if system == "Darwin":
         # macOS: Install through Homebrew
@@ -331,5 +331,5 @@ def install_ollama() -> bool:
     if not shutil.which("ollama"):
         raise RuntimeError("Ollama installation failed.")
 
-    print("Ollama installed successfully.")
+    logger.info("Ollama installed successfully.")
     return True
