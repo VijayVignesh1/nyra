@@ -12,6 +12,9 @@ from personal_assistant.installer.services import (
     install_ollama,
     install_searxng,
 )
+from personal_assistant.logging_config import setup_logger
+
+logger = setup_logger()
 
 VENV_PYTHON = Path(sys.executable)
 VENV_DIR = VENV_PYTHON.parent.parent
@@ -40,13 +43,13 @@ def install( dev: bool) -> None:
     report = analyze_environment(profile)
 
     if not report.supported:
-        print("Errors:", report.errors)
-        print("Warnings:", report.warnings)
+        logger.error("Errors: %s", report.errors)
+        logger.warning("Warnings: %s", report.warnings)
         raise RuntimeError("Environment not supported")
     elif report.warnings:
-        print("Warnings:", report.warnings)
+        logger.warning("Warnings: %s", report.warnings)
 
-    print("Environment is supported. Proceeding with installation...")
+    logger.info("Environment is supported. Proceeding with installation...")
 
     # Install ML dependencies
     run("pip", "install", f"{PACKAGE_NAME}[ml]=={PACKAGE_VERSION}")
@@ -76,30 +79,30 @@ def install( dev: bool) -> None:
     ollama_installed = install_ollama()
 
     if not ollama_installed:
-        print(
+        logger.error(
             "Ollama is not installed. "
             "Please install Ollama manually from https://ollama.com/download"
         )
     
-    print("Installation completed successfully.")
+    logger.info("Installation completed successfully.")
 
 def update(dev: bool = False) -> None:
 
     from personal_assistant.system.detector import detect_system_profile
-    print("Checking system environment...")
+    logger.info("Checking system environment...")
 
     profile = detect_system_profile()
     report = analyze_environment(profile)
 
     if not report.supported:
-        print("Errors:", report.errors)
-        print("Warnings:", report.warnings)
+        logger.error("Errors: %s", report.errors)
+        logger.warning("Warnings: %s", report.warnings)
         raise RuntimeError("Environment not supported")
 
     if report.warnings:
-        print("Warnings:", report.warnings)
+        logger.warning("Warnings: %s", report.warnings)
 
-    print("Updating Personal Assistant...")
+    logger.info("Updating Personal Assistant...")
 
     # Upgrade core package and ML dependencies
     run(
@@ -134,7 +137,7 @@ def update(dev: bool = False) -> None:
             f"{PACKAGE_NAME}[dev]=={PACKAGE_VERSION}"
         )
 
-    print("Personal Assistant updated successfully.")
+    logger.info("Personal Assistant updated successfully.")
 
 def main() -> None:
 
@@ -153,7 +156,7 @@ def main() -> None:
     # macOS: Never run the installer as root.
     if platform.system() == "Darwin":
         if os.geteuid() == 0:
-            print(
+            logger.error(
                 "Please run the installer without sudo. "
                 "Homebrew and Docker Desktop must be installed "
                 "as your normal user."
@@ -171,10 +174,7 @@ def main() -> None:
         )
 
         if result.returncode != 0:
-            print(
-                f"Installation failed with exit code: "
-                f"{result.returncode}"
-            )
+            logger.error("Installation failed with exit code: %s", result.returncode)
             sys.exit(result.returncode)
 
         return

@@ -31,8 +31,7 @@ def _get_nvidia_smi() -> list[dict[str, Any]]:
             "driver": str(parts[3]),
         })
     return results
-  except subprocess.CalledProcessError as e: 
-    print(f"Error querying nvidia-smi: {e}")
+  except subprocess.CalledProcessError: 
     return []
 
 
@@ -90,8 +89,8 @@ def _get_linux_gpus() -> tuple[GPUInfo,...]:
         parts = lspci_out.split('"')
         if len(parts) >= 6:
           name = parts[5]
-      except subprocess.CalledProcessError as e:
-        print(f"Error querying lspci for slot {slot}: {e}")
+      except subprocess.CalledProcessError:
+        pass
 
     total_gb: float | None = None
     avail_gb: float | None = None
@@ -178,4 +177,4 @@ def get_gpus() -> tuple[GPUInfo,...]:
 
 if __name__ == "__main__":
   for gpu in get_gpus():
-    print(gpu)
+    print("GPU Info:", gpu)

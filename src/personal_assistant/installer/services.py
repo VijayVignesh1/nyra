@@ -9,6 +9,10 @@ from pathlib import Path
 
 import yaml
 
+from personal_assistant.logging_config import setup_logger
+
+logger = setup_logger()
+
 SEARXNG_CONTAINER = "searxng"
 SEARXNG_IMAGE = "searxng/searxng:latest"
 SEARXNG_PORT = 8080
@@ -50,8 +54,8 @@ def configure_searxng() -> None:
             sort_keys=False
         )
 
-    print("SearXNG configuration updated.")
-    print("JSON API enabled.")
+    logger.info("SearXNG configuration updated.")
+    logger.info("JSON API enabled.")
 
 def docker_is_running() -> bool:
     if not shutil.which("docker"):
@@ -87,7 +91,7 @@ def ensure_docker_installed() -> None:
 
     if not shutil.which("docker"):
 
-        print("Docker not found. Installing...")
+        logger.info("Docker not found. Installing...")
 
     if platform.system() == "Darwin":
 
@@ -159,7 +163,7 @@ def ensure_docker_installed() -> None:
         )
 
         if result.returncode == 0:
-            print("Docker is ready!")
+            logger.info("Docker is ready!")
             return
 
         time.sleep(2)
@@ -219,7 +223,7 @@ def install_searxng() -> None:
         )
 
         if running.stdout.strip():
-            print("SearXNG is already running. Restarting...")
+            logger.info("SearXNG is already running. Restarting...")
 
             subprocess.run(
                 ["docker", "restart", SEARXNG_CONTAINER],
@@ -227,7 +231,7 @@ def install_searxng() -> None:
             )
 
         else:
-            print("Starting existing SearXNG container...")
+            logger.info("Starting existing SearXNG container...")
 
             subprocess.run(
                 ["docker", "start", SEARXNG_CONTAINER],
@@ -235,7 +239,7 @@ def install_searxng() -> None:
             )
 
     else:
-        print("Creating SearXNG container...")
+        logger.info("Creating SearXNG container...")
 
         subprocess.run(
             [
@@ -251,12 +255,11 @@ def install_searxng() -> None:
             check=True,
         )
 
-    print("SearXNG is ready!")
-    print(f"URL: http://localhost:{SEARXNG_PORT}")
+    logger.info("SearXNG is ready!")
+    logger.info("URL: http://localhost:%s", SEARXNG_PORT)
 
-    print("SearXNG installed successfully!")
-    print(f"URL: http://localhost:{SEARXNG_PORT}")
-
+    logger.info("SearXNG installed successfully!")
+    logger.info("URL: http://localhost:%s", SEARXNG_PORT)
 
 def install_ollama() -> bool:
     system = platform.system()
@@ -266,7 +269,7 @@ def install_ollama() -> bool:
 
     # Check whether Ollama is already installed
     if shutil.which("ollama"):
-        print("Ollama is already installed.")
+        logger.info("Ollama is already installed.")
         
         # Start Ollama only if the daemon isn't running
         try:
@@ -276,12 +279,12 @@ def install_ollama() -> bool:
                 check=True,
                 timeout=5
             )
-            print("Ollama daemon is already running.")
+            logger.info("Ollama daemon is already running.")
             return True
         except (subprocess.CalledProcessError,
                 subprocess.TimeoutExpired,
                 OSError):
-            print("Starting Ollama daemon...")
+            logger.info("Starting Ollama daemon...")
             subprocess.Popen(
                 ["ollama", "serve"],
                 stdout=subprocess.DEVNULL,
@@ -290,7 +293,7 @@ def install_ollama() -> bool:
             )
             return True
 
-    print(f"Installing Ollama on {system}...")
+    logger.info("Installing Ollama on %s...", system)
 
     if system == "Darwin":
         # macOS: Install through Homebrew
@@ -328,5 +331,5 @@ def install_ollama() -> bool:
     if not shutil.which("ollama"):
         raise RuntimeError("Ollama installation failed.")
 
-    print("Ollama installed successfully.")
+    logger.info("Ollama installed successfully.")
     return True
