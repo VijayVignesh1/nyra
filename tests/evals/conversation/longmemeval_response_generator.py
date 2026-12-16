@@ -74,7 +74,7 @@ async def create_episode_memory(
     messages: list[dict]
 ) -> dict:
     """Create messages and memories for a conversation episode."""
-
+    
     memory_builder = MemoryBuilder(
         llm_model=llm_model,
         embedding_model=embedding_model
@@ -91,10 +91,54 @@ async def create_episode_memory(
         for message in messages
     ]
 
-    memories = await memory_builder.create_memories(
-        all_messages,
-        episode_id=episode_id
-    )
+    
+    memories = []
+    # NOTE: loop through each user message and have the same logic as app.py
+    for i, message in enumerate(all_messages):
+        context = []
+        query = message.content
+
+        # have the last 10 messages in context
+        context_messages = all_messages[max(0, i - TOP_N_MEMORIES):i]
+        context.extend([{'role': msg.role, 'content': msg.content} for msg in context_messages])
+
+        # add memories to context
+        memories_str = ""
+        for memory in memories:
+            memories_str += "Memory id: " + memory.memory_id + "\t Memory: " + memory.content + "\n"
+
+        if memories_str:
+            mem_result = f"Tool: db_search, Arguments: {{'query': {query}}}, Result: {memories_str}\n"
+            context.append({'role': 'user', 'content': mem_result})
+
+        try:
+            # Process memory updates
+            memory_dict = await memory_builder.process_memory(
+                context=context,
+                episode_id=episode_id
+            )
+            
+            # Step 5a: Delete memories
+            for memory in memory_dict.get("delete", []):
+                # delete memory from context
+                memories = [msg for msg in memories if getattr(msg, "memory_id", None) != memory.memory_id]
+
+            # Step 5b: Update memories
+            for memory in memory_dict.get("update", []):
+                # update memory in context
+                for i, old_mems in enumerate(memories):
+                    if getattr(old_mems, "memory_id", None) == memory.memory_id:
+                        memories[i] = memory
+
+            # Step 5c: Add memories
+            # add memories to context
+            for memory in memory_dict.get("add", []):
+                memories.append(memory)
+
+        except ValueError as e:
+            print(f"Error processing memory updates: {e}")
+
+    print(f"Episode ID: {episode_id}, Memories: {[memory.content for memory in memories]}")
 
     return {
         "episode_id": episode_id,
@@ -185,7 +229,7 @@ async def generate_response(
 
     response = ""
 
-    async for chunk in response_generator.generate_response(context):
+    async for chunk in response_generator.generate_response(context, final_response=True, think=False):
         response += chunk.message.content
 
     return response

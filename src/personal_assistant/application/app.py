@@ -115,11 +115,11 @@ class Application:
             result = await func(query=query)
         else:
             result = func(query=query)
-        tools_result += f"Tool: db_search, Arguments: {{'query': query}}, Result: {result}\n"
+        tools_result += f"Tool: db_search, Arguments: {{'query': {query}}}, Result: {result}\n"
         self.logger.debug(f"Tools result: {tools_result}")
 
         context.append({'role': 'user', 'content': tools_result})
-        context.append({'role': 'user', 'content': last_messages[-1].content})
+        context.append({'role': 'user', 'content': query})  # embed the query again
 
         # Step 4: Generate final response based on context and tools result
         stream = self.response_generator.generate_response(
