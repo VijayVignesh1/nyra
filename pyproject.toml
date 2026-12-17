@@ -12,7 +12,6 @@ dependencies = [
     "deepeval>=4.2.8",
     "rank-bm25>=0.2.2",
     "ollama>=0.6.3",
-    "chainlit>=2.12.0",
     "mlflow>=3.17.2",
     "bs4>=0.0.2",
     "trafilatura>=2.3.1",
@@ -20,6 +19,7 @@ dependencies = [
     "psutil>=7.2.2",
     "py-cpuinfo>=9.0.0",
     "opentelemetry-api==1.45.3",
+    "fastapi"
 ]
 
 [project.optional-dependencies]
