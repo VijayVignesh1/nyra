@@ -42,6 +42,8 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 
 ## Prequisites
 - Python 3.11–3.13
+- Node.js: 22.x
+- npm: 10.8.2
 - Operating System
   - macOS 14 (Sonoma) or later
   - Linux
