@@ -204,8 +204,7 @@ class Database:
         try:
             cursor = db.execute('''UPDATE episode
             SET ended_at = ?
-            WHERE episode_id = ?
-            AND ended_at IS NULL;''', (end_time, episode_id))
+            WHERE episode_id = ?;''', (end_time, episode_id))
             db.commit()
             if cursor.rowcount == 0:
                 raise ValueError(f"Episode {episode_id} is already closed or does not exist.")

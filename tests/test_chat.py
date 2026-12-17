@@ -1,64 +1,134 @@
-from unittest.mock import AsyncMock, MagicMock, patch
-
 import pytest
+from fastapi.testclient import TestClient
 
-from personal_assistant import chat
-from personal_assistant.application.app import Application
+from personal_assistant.chat_api import app, application
+
+client = TestClient(app)
 
 
 @pytest.fixture
-def application(tmp_path):
-    db_path = tmp_path / "test.db"
-    return  Application(db_path=str(db_path))
+def mock_generate_response(monkeypatch):
 
-@pytest.mark.asyncio
-async def test_chat_streams_response():
-    application = MagicMock()
+    async def fake_generate_response(content, episode_id=None):
+        yield "Hello "
+        yield "from "
+        yield "AI! "
+        yield episode_id
 
-    async def generate_response(message):
-        assert message == "Hello"
-        yield "Hello"
-        yield " there!"
+    monkeypatch.setattr(
+        application,
+        "generate_response",
+        fake_generate_response
+    )
 
-    application.generate_response = generate_response
+@pytest.fixture
+def mock_start_new_episode(monkeypatch):
 
-    response = MagicMock()
-    response.stream_token = AsyncMock()
-    response.send = AsyncMock()
+    async def fake_start_new_episode(episode_id):
+        return episode_id
 
-    incoming_message = MagicMock()
-    incoming_message.content = "Hello"
+    monkeypatch.setattr(
+        application,
+        "start_new_episode",
+        fake_start_new_episode
+    )
 
-    with (
-        patch.object(
-            chat.cl.user_session,
-            "get",
-            return_value=application,
-        ),
-        patch.object(
-            chat.cl,
-            "Message",
-            return_value=response,
-        ),
-    ):
-        await chat.chat(incoming_message)
+@pytest.fixture
+def mock_close_episode(monkeypatch):
 
-    assert response.stream_token.await_count == 2
+    async def fake_close_episode(episode_id):
+        return episode_id
 
-    response.stream_token.assert_any_await("Hello")
-    response.stream_token.assert_any_await(" there!")
-    response.send.assert_awaited_once()
+    monkeypatch.setattr(
+        application.db,
+        "close_episode",
+        fake_close_episode
+    )
 
-@pytest.mark.asyncio
-async def test_cleanup_closes_episode():
-    application = MagicMock()
-    application.close_episode = AsyncMock()
+@pytest.fixture
+def mock_get_episode(monkeypatch):
 
-    with patch.object(
-        chat.cl.user_session,
-        "get",
-        return_value=application,
-    ):
-        await chat.cleanup()
+    async def fake_get_episode(episode_id):
+        return {"exists": True}
 
-    application.close_episode.assert_awaited_once()
+    monkeypatch.setattr(
+        application.db,
+        "get_episode",
+        fake_get_episode
+    )
+
+def test_chat_api_endpoint_success(mock_generate_response):
+    episode_id = "test-episode"
+
+    response = client.post(
+        "/api/chat",
+        json={
+            "content": "Hello",
+            "episode_id": episode_id
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.text == "Hello from AI! " + episode_id
+    assert response.headers["content-type"].startswith("text/plain")
+
+
+def test_chat_api_endpoint_streaming(mock_generate_response):
+
+    episode_id = "test-episode"
+    with client.stream(
+        "POST",
+        "/api/chat",
+        json={
+            "content": "Hello",
+            "episode_id": episode_id
+        }
+    ) as response:
+
+        assert response.status_code == 200
+
+        chunks = list(response.iter_text())
+
+        assert "".join(chunks) == "Hello from AI! " + episode_id
+
+
+def test_chat_api_start_episode(mock_start_new_episode):
+
+    episode_id = "test-episode"
+    response = client.post(
+        "/api/start_new_episode",
+        json={
+            "episode_id": episode_id
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"exists": True}
+
+
+def test_chat_api_close_episode(mock_close_episode):
+
+    episode_id = "test-episode"
+    response = client.post(
+        "/api/close_episode",
+        json={
+            "episode_id": episode_id
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"success": True}
+
+
+def test_chat_api_is_episode(mock_get_episode):
+
+    episode_id = "test-episode"
+    response = client.post(
+        "/api/is_episode",
+        json={
+            "episode_id": episode_id
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"exists": True}

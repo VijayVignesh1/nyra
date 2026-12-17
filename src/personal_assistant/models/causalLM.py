@@ -31,7 +31,7 @@ class causalLM(BaseLLM):
             if self.device == "cpu":
                 self.logger.warning("Running on CPU, performance may be slower.")
             self.tokenizer = AutoTokenizer.from_pretrained(model_name)
-            self.model = AutoModelForCausalLM.from_pretrained(model_name).to(self.device) 
+            self.model = AutoModelForCausalLM.from_pretrained(model_name).to(self.device)
             
         except OSError as e:
             self.logger.error("Failed to initialize the model: %s", e)

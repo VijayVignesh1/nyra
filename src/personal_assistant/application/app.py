@@ -44,12 +44,16 @@ class Application:
         self.tools=[web_search_tool]
         self.memory_builder = MemoryBuilder(llm_model=self.llm_model, embedding_model=self.embedding_model)
         self.db = Database(db_path=db_path)
-        self.episode_id = str(uuid.uuid4())
-        self.started_at = str(datetime.datetime.now(tz=datetime.UTC))
-        self.ended_at: str | None = None
         self.logger = setup_logger()
 
-        self.db.create_episode(Episode(episode_id=self.episode_id, started_at=self.started_at))
+
+    def start_new_episode(self, episode_id: str) -> Episode|None:
+        started_at = str(datetime.datetime.now(tz=datetime.UTC))
+
+        self.db.create_episode(Episode(episode_id=episode_id, started_at=started_at))
+
+        return self.db.get_episode(episode_id)
+
 
     async def process_memory_background(self, context: list[dict[str, str]], episode_id: str) -> None:
         """Process memory updates in the background."""
@@ -71,19 +75,19 @@ class Application:
         except ValueError as e:
             self.logger.error(f"Error processing memory updates: {e}")
             
-    async def generate_response(self, query: str) -> AsyncGenerator[str, None]:
+    async def generate_response(self, query: str, episode_id: str) -> AsyncGenerator[str, None]:
         """Generate a response based on the given query."""
 
         # step 1: add message to the episode
         message_id = str(uuid.uuid4())
         message_time = str(datetime.datetime.now(tz=datetime.UTC))
         self.db.add_message(Message(message_id=message_id, 
-                                               episode_id=self.episode_id, 
+                                               episode_id=episode_id, 
                                                content=query, 
                                                timestamp=message_time,
                                                role='user'))
 
-        last_messages = self.db.get_messages_by_episode(episode_id=self.episode_id)[-10:]
+        last_messages = self.db.get_messages_by_episode(episode_id=episode_id)[-10:]
         context = []
         for message in last_messages:
             context.append({'role': message.role, 'content': message.content})
@@ -106,7 +110,7 @@ class Application:
             db_search,
             message_id=message_id,
             db=self.db,
-            episode_id=self.episode_id,
+            episode_id=episode_id,
             embedding_model=self.embedding_model,
             retrieval_method=self.retrieval_method,
             query=query
@@ -134,30 +138,36 @@ class Application:
 
         # Step 5: Process memory updates based on the context
         asyncio.create_task(
-            self.process_memory_background(copy.deepcopy(context), episode_id=self.episode_id)
+            self.process_memory_background(copy.deepcopy(context), episode_id=episode_id)
         )
 
         # Step 6: add the generated response to the episode
         response_id = str(uuid.uuid4())
         response_time = str(datetime.datetime.now(tz=datetime.UTC))
         self.db.add_message(Message(message_id=response_id, 
-                                    episode_id=self.episode_id, 
+                                    episode_id=episode_id, 
                                     content=response, 
                                     timestamp=response_time,
                                     role='assistant'))
 
-    async def close_episode(self) -> None:
+    async def close_episode(self, episode_id: str) -> None:
         """Ensure the episode is ended when closing the episode and create memories."""
-        self.logger.info(f"Closing episode {self.episode_id} at {datetime.datetime.now(tz=datetime.UTC)!s}")
-        self.ended_at = str(datetime.datetime.now(tz=datetime.UTC))
-        self.db.close_episode(self.episode_id)
+        self.logger.info(f"Closing episode {episode_id} at {datetime.datetime.now(tz=datetime.UTC)!s}")
+        self.db.close_episode(episode_id)
 
 async def main() -> None:
-    app = Application(llm_model_name="gemma4:e2b", 
+    app = Application(db_path="/tmp/temp.db",
+                      llm_model_name="gemma4:e2b", 
                       embedding_model_name="Qwen/Qwen3-Embedding-0.6B",
                       retrieval_method="hybrid")
+
+    episode = app.start_new_episode("test_episode")
+    if not episode:
+        raise RuntimeError("Failed to start new episode.")
+    episode_id = episode.episode_id
+
     response = ""
-    async for chunk in app.generate_response("What are the best places to see in the cities I lived in the past? Search the web"):
+    async for chunk in app.generate_response("What are the best places to see in the cities I lived in the past? Search the web", episode_id=episode_id):
         response += chunk
     print(response)
 
