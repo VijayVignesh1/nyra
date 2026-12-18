@@ -49,7 +49,7 @@ def main() -> None:
         processes.append(frontend)
 
         print("FastAPI: http://localhost:8000")
-        print("Assistant UI: http://localhost:3000")
+        print("Assistant UI: http://localhost:5173")
 
         # Keep the main process alive
         while True:

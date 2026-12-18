@@ -32,23 +32,35 @@ echo "Installing UV..."
 # Install Node.js if missing
 echo "Checking Node.js..."
 
-if ! command -v node >/dev/null 2>&1; then
-    echo "Installing nodeenv..."
+echo "Installing nodeenv..."
 
-    "$PYTHON" -m pip install nodeenv
+"$PYTHON" -m pip install nodeenv
 
+NODE_ENV_DIR="$VENV_DIR/node_env"
+
+if [ ! -x "$NODE_ENV_DIR/bin/node" ]; then
     echo "Installing Node.js 22..."
 
-    "$VENV_DIR/bin/nodeenv" \
-        --node=22.0.0 \
-        "$VENV_DIR/node_env"
+    "$PYTHON" -m nodeenv \
+        --node=22.12.0 \
+        "$NODE_ENV_DIR"
+else
+    echo "Node.js environment already exists. Skipping installation."
 fi
 
-export PATH="$VENV_DIR/node_env/bin:$PATH"
+export PATH="$NODE_ENV_DIR/bin:$PATH"
 
 echo "Node.js: $(node --version)"
 echo "npm: $(npm --version)"
 
+# Install frontend dependencies
+echo "Installing frontend dependencies..."
+
+FRONTEND_DIR="$PROJECT_ROOT/src/personal_assistant/frontend"
+
+cd "$FRONTEND_DIR"
+npm ci --include=dev --include=optional
+cd "$PROJECT_ROOT"
 
 # Install Personal Assistant
 echo "Installing Personal Assistant..."
