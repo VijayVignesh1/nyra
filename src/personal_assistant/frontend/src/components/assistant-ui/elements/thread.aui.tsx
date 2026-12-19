@@ -34,6 +34,10 @@ import {
   PencilIcon,
   RefreshCwIcon,
   SquareIcon,
+  BookOpen,
+  CalendarDays,
+  Trophy,
+  CalendarHeart,
 } from "lucide-react";
 import type { FC } from "react";
 import { useEffect, useRef } from "react";
@@ -51,6 +55,12 @@ const isHistoryLoadingView = (s: AssistantState) =>
   !s.thread.isDisabled &&
   !s.threads.isLoading;
 
+const icons = {
+  BookOpen,
+  CalendarDays,
+  Trophy,
+  CalendarHeart,
+};
 const ThreadHistorySkeleton: FC = () => (
   <div
     data-slot="aui_thread-history-skeleton"
@@ -74,6 +84,66 @@ const ThreadHistorySkeleton: FC = () => (
   </div>
 );
 
+function WelcomeSuggestions() {
+  return (
+    <AuiIf condition={(s) => s.thread.isEmpty}>
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-12">
+
+        {/* Welcome header */}
+        <div className="mb-10 max-w-xl text-center">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+            <BookOpen className="h-7 w-7 text-primary" />
+          </div>
+
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Personal Assistant
+          </h1>
+
+          <h2 className="mt-3 font-semibold leading-6 text-muted-foreground">
+            Your memories, within reach.
+          </h2>
+        </div>
+
+        {/* Suggested questions */}
+        <div className="grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <ThreadPrimitive.Suggestions>
+            {({ suggestion }) => {
+              const iconName = suggestion.custom?.icon as
+                keyof typeof icons | undefined;
+
+              const Icon = iconName ? icons[iconName] : BookOpen;
+
+              return (
+                <SuggestionPrimitive.Trigger
+                  send
+                  className="group flex min-h-[115px] flex-col items-start rounded-xl border bg-card p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="h-4 w-4" />
+                  </div>
+
+                  <span className="text-sm font-semibold">
+                    <SuggestionPrimitive.Title />
+                  </span>
+
+                  <span className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    <SuggestionPrimitive.Description />
+                  </span>
+                </SuggestionPrimitive.Trigger>
+              );
+            }}
+          </ThreadPrimitive.Suggestions>
+        </div>
+
+        <p className="mt-8 text-xs text-muted-foreground">
+          Or simply start typing below...
+        </p>
+
+      </div>
+    </AuiIf>
+  );
+}
+
 export const Thread: FC = () => {
   const isEmpty = useAuiState(isNewChatView);
 
@@ -88,6 +158,7 @@ export const Thread: FC = () => {
         ["--composer-padding" as string]: "8px",
       }}
     >
+      <WelcomeSuggestions />
       <ThreadPrimitive.Viewport
         turnAnchor="top"
         data-slot="aui_thread-viewport"
@@ -125,7 +196,7 @@ export const Thread: FC = () => {
             <ThreadScrollToBottom />
             <Composer />
             <AuiIf condition={(s) => isNewChatView(s) && s.composer.isEmpty}>
-              <ThreadSuggestions />
+              {/* <ThreadSuggestions /> */}
             </AuiIf>
           </ThreadPrimitive.ViewportFooter>
         </div>
