@@ -22,11 +22,9 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 - [Contributing](#contributing)
 - [License](#license)
 
-## Demo
+## Preview
 
-<p align="center">
-  <img src="docs/assets/personal_assistant_demo.gif" alt="Personal Assistant Demo" width="800">
-</p>
+![Personal Assistant UI](docs/assets/personal-assistant_screenshot.png)
 
 ## ✨ Features
 
