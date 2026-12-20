@@ -48,7 +48,7 @@ jobs:
           "
           
       - name: Pytest
-        run: uv run pytest --cov --cov-branch --cov-report=xml -m "not gpu and not ollama and not web"
+        run: uv run pytest --cov --cov-branch --cov-report=xml -m "not gpu and not ollama and not web and not litert"
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5

@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
-from unittest.mock import AsyncMock, patch
+from datetime import datetime
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import ollama
 import pytest
@@ -256,6 +257,97 @@ async def test_ollama_tool_call():
     tool_responses = [
         chunk for chunk in responses
         if chunk.message.tool_calls
+    ]
+
+    assert len(tool_responses) == 1
+    assert_valid_tool_call(tool_responses[0])
+
+@pytest.mark.litert
+@pytest.mark.asyncio
+async def test_litert_call():
+    """Test the Litert model call specifically."""
+    model = causalLM(model_name = "litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm")
+    query = [{"role": "user", "content": "Hello, how are you?"}]
+    response = model._call_litert(query)
+
+    assert isinstance(response, AsyncGenerator)
+
+
+@pytest.mark.litert
+@pytest.mark.asyncio
+async def test_litert_call_with_tools():
+    """Test the Litert model call with tools."""
+    model = causalLM(model_name = "litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm")
+    query = [{"role": "user", "content": "Hello, how are you?"}]
+    response = model._call_litert(query, tools=[db_search_tool, web_search_tool])
+    
+    assert isinstance(response, AsyncGenerator)
+
+@pytest.mark.litert
+@pytest.mark.asyncio
+async def test_litert_call_with_think():
+    """Test the Litert model call with think parameter."""
+    model = causalLM(model_name = "litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm")
+    query = [{"role": "user", "content": "Hello, how are you?"}]
+    response = model._call_litert(query, think=True)
+    assert isinstance(response, AsyncGenerator)
+
+    response = model._call_litert(query, think=False)
+    assert isinstance(response, AsyncGenerator)
+
+
+@pytest.mark.litert
+@pytest.mark.asyncio
+async def test_litert_tool_call():
+    """Test LiteRT model tool invocation."""
+
+    model = causalLM.__new__(causalLM)
+    model.model = None
+    model.litert = MagicMock()
+    model.model_name = "test-model"
+    model.logger = MagicMock()
+
+    # Mock LiteRT tool call response
+    tool_call = MagicMock()
+
+    tool_call.name = "web_search_tool"
+    tool_call.arguments = {
+        "query": "weather in NYC"
+    }
+
+    chunk = MagicMock()
+    chunk.tool_calls = [tool_call]
+    chunk.get.return_value = []
+
+    # Mock conversation
+    conversation = MagicMock()
+    conversation.send_message_async.return_value = [chunk]
+
+    model.litert.create_conversation.return_value.__enter__.return_value = conversation
+
+    with patch(
+        "personal_assistant.models.causalLM.litert_lm.Message"
+    ) as _, patch(
+        "personal_assistant.models.causalLM.litert_lm.Contents"
+    ), patch(
+        "personal_assistant.models.causalLM.litert_lm.ThinkingConfig"
+    ), patch(
+        "personal_assistant.models.causalLM.datetime"
+    ) as mock_datetime:
+
+        mock_datetime.now.return_value = datetime(2024, 6, 5)
+
+        response = model._call_litert(
+            [{"role": "user", "content": "Weather in NYC?"}],
+            tools=[db_search_tool, web_search_tool]
+        )
+
+        responses = [item async for item in response]
+
+    # Extract tool-call responses
+    tool_responses = [
+        item for item in responses
+        if item.message.tool_calls
     ]
 
     assert len(tool_responses) == 1

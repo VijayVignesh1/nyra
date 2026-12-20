@@ -8,6 +8,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from personal_assistant.application.app import Application
+from personal_assistant.system.detector import detect_system_profile
+from personal_assistant.system.schema import OperatingSystem
 
 
 def get_application(request: Request) -> Any:
@@ -17,11 +19,19 @@ def get_application(request: Request) -> Any:
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     print("Initializing Personal Assistant...")
-
-    application = Application(
-        llm_model_name="gemma4:e2b",
-        embedding_model_name="Qwen/Qwen3-Embedding-0.6B",
-    )
+    os = detect_system_profile().os
+    print(f"Detected OS: {os} ")
+    if os != OperatingSystem.DARWIN:
+        application = Application(
+            llm_model_name="gemma4:e2b",
+            embedding_model_name="Qwen/Qwen3-Embedding-0.6B",
+        )
+    else:
+        print("macOS detected, using litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm model")
+        application = Application(
+            llm_model_name="litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
+            embedding_model_name="Qwen/Qwen3-Embedding-0.6B",
+        )
 
     app.state.application = application
 

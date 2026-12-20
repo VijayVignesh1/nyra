@@ -23,7 +23,7 @@ def count_tokens(text: str) -> int:
 
 
 def web_search(query: str) -> str:
-
+    """Search the web for information matching the query."""
     logger = setup_logger()
     
     # 1. Search using SearXNG

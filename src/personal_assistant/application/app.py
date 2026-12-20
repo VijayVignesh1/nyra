@@ -41,7 +41,7 @@ class Application:
         self.embedding_model = embeddingModel(model_name=embedding_model_name)
         self.retrieval_method: RetrievalMethod = retrieval_method
         self.response_generator = ResponseGenerator(model=self.llm_model)
-        self.tools=[web_search_tool]
+        self.tools=[web_search_tool] 
         self.memory_builder = MemoryBuilder(llm_model=self.llm_model, embedding_model=self.embedding_model)
         self.db = Database(db_path=db_path)
         self.logger = setup_logger()
@@ -121,6 +121,7 @@ class Application:
             result = func(query=query)
         tools_result += f"Tool: db_search, Arguments: {{'query': {query}}}, Result: {result}\n"
         self.logger.debug(f"Tools result: {tools_result}")
+        print(f"Tools result: {tools_result}")
 
         context.append({'role': 'user', 'content': tools_result})
         context.append({'role': 'user', 'content': query})  # embed the query again
