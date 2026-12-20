@@ -2,10 +2,10 @@ import asyncio
 
 import psutil
 
-try:
-    import pynvml
-except ImportError:
-    pynvml = None
+# try:
+#     import pynvml
+# except ImportError:
+#     pynvml = None
 
 
 class SystemMonitor:
@@ -25,14 +25,19 @@ class SystemMonitor:
         self.task: asyncio.Task[None] | None = None
 
     def start(self) -> None:
-        if pynvml is None:
-            raise ImportError("pynvml is required for GPU monitoring but is not installed.")
-        
-        pynvml.nvmlInit()
+        try:
+            import pynvml
 
-        self.handle = pynvml.nvmlDeviceGetHandleByIndex(
-            self.gpu_id
-        )
+            pynvml.nvmlInit()
+
+            self.handle = pynvml.nvmlDeviceGetHandleByIndex(
+                        self.gpu_id
+                    )
+        except ImportError:
+            print("pynvml is required for GPU monitoring but is not installed..Skipping GPU monitoring.")
+        # if pynvml is None:
+        #     raise ImportError("pynvml is required for GPU monitoring but is not installed.")
+        
 
         # Initialize CPU measurement
         psutil.cpu_percent(interval=None)
@@ -43,16 +48,20 @@ class SystemMonitor:
     async def _monitor(self) -> None:
 
         while self.running:
+            try:
+                import pynvml
+                # GPU utilization
+                gpu_util = pynvml.nvmlDeviceGetUtilizationRates(
+                    self.handle
+                )
 
-            # GPU utilization
-            gpu_util = pynvml.nvmlDeviceGetUtilizationRates(
-                self.handle
-            )
-
-            # GPU memory
-            memory = pynvml.nvmlDeviceGetMemoryInfo(
-                self.handle
-            )
+                # GPU memory
+                memory = pynvml.nvmlDeviceGetMemoryInfo(
+                    self.handle
+                )
+            except ImportError:
+                gpu_util = type("GPUUtil", (), {"gpu": 0, "memory": 0})()
+                memory = type("GPUMemory", (), {"used": 0, "total": 0})()
 
             # CPU and RAM
             cpu_percent = psutil.cpu_percent(interval=None)
@@ -77,7 +86,11 @@ class SystemMonitor:
         if self.task:
             await self.task
 
-        pynvml.nvmlShutdown()
+        try:
+            import pynvml
+            pynvml.nvmlShutdown()
+        except ImportError:
+            pass
 
         if not self.samples:
             return {}
