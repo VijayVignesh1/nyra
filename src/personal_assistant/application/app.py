@@ -94,15 +94,14 @@ class Application:
 
         # Step 2: Tool calling LLM
         tools_result = ""
-        for _ in range(3):
-            async for chunk in self.response_generator.generate_response([context[-1]], tools=self.tools, think=False):
-                if chunk.message.tool_calls:
-                    for tool in chunk.message.tool_calls:    
-                        self.logger.debug(f"Calling tool function: {tool.function.name} with arguments: {tool.function.arguments}")
-                        func: ToolFunction = globals()[tool.function.name]
-                        # Execute the function
-                        result = func(**tool.function.arguments)
-                        tools_result += f"Tool: {tool.function.name}, Arguments: {tool.function.arguments}, Result: {result}\n"
+        async for chunk in self.response_generator.generate_response([context[-1]], tools=self.tools, think=True):
+            if chunk.message.tool_calls:
+                for tool in chunk.message.tool_calls:    
+                    self.logger.debug(f"Calling tool function: {tool.function.name} with arguments: {tool.function.arguments}")
+                    func: ToolFunction = globals()[tool.function.name]
+                    # Execute the function
+                    result = func(**tool.function.arguments)
+                    tools_result += f"Tool: {tool.function.name}, Arguments: {tool.function.arguments}, Result: {result}\n"
 
         # Step 3: mandate db_search call
         # if "db_search" not in tools_result:
