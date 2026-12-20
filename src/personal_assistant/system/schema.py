@@ -4,7 +4,7 @@ from enum import Enum
 
 class OperatingSystem(str, Enum):
     WINDOWS = "windows"
-    MACOS = "macos"
+    DARWIN = "darwin"
     LINUX = "linux"
     UNKNOWN = "unknown"
 

@@ -3,9 +3,12 @@ import json
 import time
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
+from pathlib import Path
 from threading import Thread
 from typing import Any
 
+import huggingface_hub
+import litert_lm
 import ollama
 import torch
 from ollama import AsyncClient, ChatResponse, Message, ResponseError
@@ -23,6 +26,7 @@ class causalLM(BaseLLM):
         """Initialize the causalLM class."""
         self.ollama = None
         self.model = None
+        self.litert = None
         self.model_name = model_name
         self.logger = setup_logger()
 
@@ -49,6 +53,27 @@ class causalLM(BaseLLM):
                 self.logger.error("Failed to initialize Ollama model: %s", e)
 
         if self.model is None and self.ollama is None:
+            # try:
+            model_path = str(Path.home() / ".litert-lm" / "cache" / "huggingface" / self.model_name)
+
+            if not Path(model_path).exists():
+                repo_id, filename = self.model_name.rsplit("/", 1)
+                _ = huggingface_hub.hf_hub_download(
+                    repo_id=repo_id,
+                    filename=filename,
+                    cache_dir=str(Path.home() / ".litert-lm" / "cache" / "huggingface"),
+                )
+
+            self.litert = litert_lm.Engine(model_path,
+                                        backend=litert_lm.Backend.GPU(),
+                                        enable_benchmark=True,
+                                        enable_speculative_decoding=True,
+                                        max_num_tokens=8096
+                                        )
+            # except Exception as e:
+            #     self.logger.error("Failed to initialize Litert model: %s", e)
+            
+        if self.model is None and self.ollama is None and self.litert is None:
             raise RuntimeError("Failed to initialize both HuggingFace and Ollama models. Give a valid model name.")
 
     async def __call__(self, query: list[dict[str, str]], **kwargs: Any) -> AsyncGenerator[ChatResponse, None]:
@@ -58,6 +83,9 @@ class causalLM(BaseLLM):
                 yield chunk
         elif self.ollama is not None:
             async for chunk in self._call_ollama(query, **kwargs):
+                yield chunk
+        elif self.litert is not None:
+            async for chunk in self._call_litert(query, **kwargs):
                 yield chunk
         else:
             raise RuntimeError("No model is initialized.")
@@ -187,7 +215,6 @@ class causalLM(BaseLLM):
         if not isinstance(query, list) or not all(isinstance(msg, dict) and "role" in msg and "content" in msg for msg in query):
             raise ValueError("Query must be a list of dictionaries with 'role' and 'content' keys.")
 
-
         response = await AsyncClient().chat(model=self.model_name, 
                                             messages=query, 
                                             stream=True, 
@@ -197,6 +224,123 @@ class causalLM(BaseLLM):
         async for chunk in response:
             yield chunk  
 
+    @staticmethod
+    def convert_tool_dict_to_tool_func(tool_dict: dict[str, Any]) -> Any:
+        """Convert a tool dictionary to a callable function."""
+        if not isinstance(tool_dict, dict):
+            raise TypeError("Tool must be a dictionary.")
+        if "function" not in tool_dict or "name" not in tool_dict["function"]:
+            raise ValueError("Tool dictionary must contain 'function' with 'name'.")
+        
+        func = tool_dict["function"]
+        name = func["name"]
+        description = func["description"]
+        parameters = func["parameters"]["properties"]
+
+        args = ", ".join(
+            f"{key}: {'str' if value['type'] == 'string' else 'object'}"
+            for key, value in parameters.items()
+        )
+
+        namespace: dict[str, Any] = {}
+        exec(  # noqa: S102 
+            f'def {name}({args}):\n'
+            f'    """{description}"""\n'
+            f'    return "Placeholder result"\n',
+            namespace
+        )
+
+        return namespace[name]
+    
+    async def _call_litert(self, query: list[dict[str, str]], **kwargs: Any) -> AsyncGenerator[ChatResponse, None]:
+            """Generate a response using the Litert model."""
+            if not isinstance(query, list) or not all(isinstance(msg, dict) and "role" in msg and "content" in msg for msg in query):
+                raise ValueError("Query must be a list of dictionaries with 'role' and 'content' keys.")
+
+            system_messages = [msg["content"] for msg in query if msg["role"] == "system"]
+
+            conversation_messages = [msg for msg in query if msg["role"] != "system"]
+
+            system_instruction = "\n".join(system_messages)
+
+            tools = [self.convert_tool_dict_to_tool_func(tool) for tool in kwargs.get("tools", []) or []]
+            initial_messages = []
+            if system_instruction:
+                initial_messages.append(litert_lm.Message.system(system_instruction))
+
+            for msg in conversation_messages:
+                if msg["role"] == "user":
+                    initial_messages.append(litert_lm.Message.user(msg["content"]))
+                elif msg["role"] == "assistant":
+                    initial_messages.append(litert_lm.Message.model(litert_lm.Contents.of(msg["content"])))
+
+            if kwargs.get("think") is None:
+                thinking_config = litert_lm.ThinkingConfig(
+                    enable_thinking=False,
+                    thinking_token_budget=0,
+                )
+            else:
+                thinking_config = litert_lm.ThinkingConfig(
+                    enable_thinking=True,
+                    thinking_token_budget=kwargs.get("think", 0),
+                )
+
+            if self.litert is None:
+                raise RuntimeError("Litert model is not initialized.")
+            
+            with self.litert.create_conversation(
+                messages=initial_messages,
+                max_output_tokens=4096,
+                tools=tools,
+                automatic_tool_calling=False,
+                thinking_config=thinking_config,
+            ) as conversation:
+
+                prompt = conversation_messages[-1]["content"]
+                response_stream = conversation.send_message_async(prompt)
+
+                for chunk in response_stream:
+                    if chunk.tool_calls:
+                        self.logger.debug(f"[TOOL CALLS DETECTED] {chunk.tool_calls}")
+                        for tool_call in chunk.tool_calls:
+                            yield ChatResponse(
+                                model=self.model_name,
+                                created_at=datetime.now().isoformat(),
+                                done=False,
+                                message=Message(
+                                    role="assistant",
+                                    content="",
+                                    tool_calls=[{  # type: ignore[list-item]
+                                        "function": {
+                                            "name": tool_call.name,
+                                            "arguments": tool_call.arguments,
+                                        }
+                                    }]
+                                )
+                            )
+
+                    for item in chunk.get("content", []):
+                        
+                        if item.get("type") == "text":
+                            yield ChatResponse(
+                                model=self.model_name,
+                                created_at=datetime.now().isoformat(),
+                                done=False,
+                                message=Message(
+                                    role="assistant",
+                                    content=item.get("text", ""),
+                                ),
+                            )
+
+                yield ChatResponse(
+                    model=self.model_name,
+                    created_at=datetime.now().isoformat(),
+                    done=True,
+                    message=Message(
+                        role="assistant",
+                        content="",
+                    ),
+                )
 
 async def consume(model: causalLM, query: list[dict[str, str]], **kwargs: Any) -> dict[str, float]:
     start_time = time.perf_counter()

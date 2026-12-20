@@ -15,7 +15,7 @@ async def db_search(query: str,
                     db: Database,
                     embedding_model: embeddingModel,
                     retrieval_method: Any) -> str:
-
+    """Search the user's memory database for relevant stored information, retrieve matching memories, and return contextual details that can help personalize responses."""
     # step 1: retrieve relevant memories for context augmentation
     retriever = Retriever(memories=db.get_all_memories(),
                             embedding_model=embedding_model,
