@@ -29,3 +29,76 @@ Model: DeepSeek R1 1.5B
 | ollama      |               15 |            135 |         0.832505 |           18.0179  |         162.161  |       0.418294 |      0.444686 |    0.00329907 |            49.5    |                 80 |                    7393.81 |                    7393.81 |                  42       |  12.5125  |               16.5 |            82.8    |               82.8 |
 | huggingface |               20 |            180 |         4.05485  |            4.93237 |          44.3913 |       0.503831 |      3.96831  |    0.43306    |            67.25   |                100 |                    7484.66 |                    7489.88 |                  48.7     |   9.3175  |               11.4 |            82.8    |               82.8 |
 | ollama      |               20 |            180 |         2.09271  |            9.557   |          86.013  |       1.06791  |      1.12909  |    0.00764726 |            80.25   |                 94 |                    7479.36 |                    7488.94 |                  42.05    |  16.12    |               31.4 |            82.72   |               82.8 |
+
+
+
+## Ollama vs LiteRT-LM
+
+## Ollama Benchmark
+### Prompt tokens: 22
+```
+Elapsed: 11.645752191543579
+Generated tokens: 256
+Generation speed: 22.298659734048194 tokens/sec
+Prompt processing speed: 207.63082740573276 tokens/sec
+Time to first token: 0.41573604199220426
+Model load time: 0.030906166
+```
+
+### Prompt tokens: 115
+```
+Elapsed: 11.40604305267334
+Generated tokens: 234
+Generation speed: 20.88033166203167 tokens/sec
+Prompt tokens: 115
+Prompt processing time: 0.151190 seconds
+Prompt processing time: 151.190 ms
+Prompt processing speed: 760.63 tokens/sec
+Time to first token: 0.6565172919945326
+Model load time: 0.016892333
+```
+
+### Prompt tokens: 719
+```
+Elapsed: 15.223705768585205
+Generated tokens: 228
+Generation speed: 16.395946576828386 tokens/sec
+Prompt tokens: 719
+Prompt processing time: 1.252872 seconds
+Prompt processing time: 1252.872 ms
+Prompt processing speed: 573.88 tokens/sec
+Time to first token: 3.8400703340012114
+Model load time: 0.020175458
+```
+
+## LiteRT-LM Benchmark
+
+### Prompt tokens: 22
+```
+Elapsed: 9.80715012550354
+Generated tokens: 256
+Generation speed: 28.251022123277096 tokens/sec
+Prompt processing speed: 29.773202628973795 tokens/sec
+Time to first token: 0.77431644925
+Model load time: 0.5392851829528809
+```
+
+### Prompt tokens: 115
+```
+Elapsed: 5.140449047088623
+Generated tokens: 141
+Generation speed: 30.679985433221248 tokens/sec
+Prompt processing speed: 212.2659574242074 tokens/sec
+Time to first token: 0.5743677065
+Model load time: 0.4240438938140869
+```
+
+### Prompt tokens: 719
+```
+Elapsed: 8.33934497833252
+Generated tokens: 225
+Generation speed: 32.58315624237068 tokens/sec
+Prompt processing speed: 503.28720392284026 tokens/sec
+Time to first token: 1.45929845375
+Model load time: 0.4185500144958496
+```
