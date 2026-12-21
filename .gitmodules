@@ -1,0 +1,3 @@
+[submodule "services/searxng/source"]
+	path = services/searxng/source
+	url = https://github.com/searxng/searxng.git

@@ -5,8 +5,8 @@ set -e
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$PROJECT_ROOT"
 
-VENV_DIR="$VIRTUAL_ENV"
-PYTHON="$VIRTUAL_ENV/bin/python"
+VENV_DIR="$PROJECT_ROOT/.venv"
+PYTHON="$VENV_DIR/bin/python"
 
 echo "=================================="
 echo " Personal Assistant Installation"
@@ -75,6 +75,48 @@ echo "$PROJECT_ROOT/src/personal_assistant/frontend" \
 # Install additional dependencies
 echo "Installing additional dependencies..."
 "$PYTHON" -m pip install psutil py-cpuinfo pyyaml --no-deps
+
+# Start SearxNG
+echo "Starting SearxNG..."
+
+SEARXNG_VENV_DIR="$PROJECT_ROOT/services/searxng/.venv"
+
+SEARX_DIR="$PROJECT_ROOT/services/searxng/source"
+
+# Python executable
+SEARXNG_PYTHON="$SEARXNG_VENV_DIR/bin/python"
+
+LOG_FILE="$HOME/.local/share/searxng/searx.log"
+PID_FILE="$HOME/.local/share/searxng/searx.pid"
+mkdir -p "$(dirname "$LOG_FILE")"
+
+# Check virtual environment
+if [ ! -x "$SEARXNG_PYTHON" ]; then
+    echo "Virtual environment not found: $SEARXNG_VENV_DIR"
+    exit 1
+fi
+    
+cd "$SEARX_DIR"
+
+# Kill any existing SearxNG process
+if [ -f "$PID_FILE" ]; then
+    EXISTING_PID=$(cat "$PID_FILE")
+    if [ -n "$EXISTING_PID" ] && kill -0 "$EXISTING_PID" 2>/dev/null; then
+        echo "Killing existing SearxNG process with PID: $EXISTING_PID"
+        kill "$EXISTING_PID"
+        sleep 2
+    fi
+fi
+
+# Start SearxNG as a background process
+nohup "$SEARXNG_PYTHON" -m searx.webapp > "$LOG_FILE" 2>&1 &
+
+SEARX_PID=$!
+
+echo "$SEARX_PID" > "$PID_FILE"
+
+echo "SearXNG started with PID: $SEARX_PID"
+echo "Logs: $LOG_FILE"
 
 
 echo "=================================="
