@@ -45,3 +45,6 @@ tests/evals/retrieval/*.json
 
 # Log files
 *.log
+
+# searcxng settings file
+**/searxng/config/settings.yml

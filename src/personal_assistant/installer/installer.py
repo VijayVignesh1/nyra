@@ -8,9 +8,7 @@ from pathlib import Path
 
 from personal_assistant.installer.env_analysis import analyze_environment
 from personal_assistant.installer.services import (
-    ensure_docker_installed,
     install_ollama,
-    install_searxng,
 )
 from personal_assistant.logging_config import setup_logger
 
@@ -69,12 +67,6 @@ def install( dev: bool) -> None:
     # Install development dependencies if requested
     if dev:
         run("pip", "install", f"{PACKAGE_NAME}[dev]=={PACKAGE_VERSION}")
-
-    # Install docker automatically
-    ensure_docker_installed()
-
-    # Install SearXNG
-    install_searxng()
 
     ollama_installed = install_ollama()
 

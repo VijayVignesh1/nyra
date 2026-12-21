@@ -48,14 +48,79 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 
 ## Installation
 
-```bash
-# Clone the repository
-git clone <repository-url> 
+The installation is a Three step process:
+1. Clone the repo
+2. Setup Searcxng
+3. Install FastAPI and it's dependencies and start the servers.
 
-# Go to project root
-cd personal_assistant
+### Step 1: Git clone (One time process)
+Searcxng is maintained as a submodule. Hence, recursive cloning is required to pull in all the required modules.
+```
+git clone --recurse-submodules <repository-url>
+```
+
+### Step 2: Setup Searcxng (One time process)
+
+#### Install the packages
+```
+cd services/searcxng
+
+# create virtual environment
+python3 -m venv venv
+
+# install the required packages
+cd source
+pip install -r requirements.txt
+
+```
+
+#### Create the config file
+
+```
+cd services/searcxng/
+mkdir -p config
+
+# Create the settings.yml file
+touch config/settings.yml
+
+# Create a secret key
+python -c "import secrets; print(secrets.token_hex(32))"
+
+```
+
+Add the following lines to the settings.yml file along with the generated secret key
+```
+use_default_settings: true
+server:
+  secret_key: <secret-key>
+  limiter: false
+  image_proxy: true
+search:
+  formats:
+  - html
+  - json
+```
+
+Add the config file to the env variable and start the server:
+
+```
+export SEARXNG_SETTINGS_PATH="$PWD/config/settings.yml"
+
+cd source
+
+python -m searx.webapp
+```
+
+Verify it by going to:
+```
+http://127.0.0.1:8888
+```
+
+### Step 3: Setup and start personal_assistant
+```bash
 
 # Create virtual environment
+# NOTE: This is different from the venv used for searcxng
 python3 -m venv .venv
 
 # Activate virtual environment
@@ -65,6 +130,7 @@ source .venv/bin/activate
 ./install.sh
 
 # Install the packages
+# NOTE: You need to be inside this venv to run this
 personal-assistant-install
 
 # Start the assistant

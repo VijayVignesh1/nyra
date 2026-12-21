@@ -60,15 +60,24 @@ markers = [
     "web: tests that require access to web",
     "litert: tests that require litert model download",
 ]
+norecursedirs = [
+    "services/searxng",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = [
+    "services/searxng/**",
+]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 ignore_missing_imports = true
+exclude = [
+    "services/searxng/",
+]
 
 # numpy arrives transitively via rank-bm25; we never touch it directly.
 # It ships py.typed stubs, so mypy follows them, and recent numpy releases

@@ -7,7 +7,7 @@ from trafilatura.settings import DEFAULT_CONFIG
 
 from personal_assistant.logging_config import setup_logger
 
-SEARXNG_URL = "http://localhost:8080"
+SEARXNG_URL = "http://localhost:8888"
 
 MAX_TOKENS = 1024
 MAX_RESULTS = 5
