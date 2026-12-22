@@ -14,13 +14,13 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 
 ## Table of Contents
 
-- [Demo](#demo)
-- [Features](#features)
+- [Preview](#preview)
+- [Features](#-features)
 - [Prequisites](#prequisites)
+- [PreInstallation](#pre-installation)
 - [Installation](#installation)
-- [Usage](#usage)
 - [Contributing](#contributing)
-- [License](#license)
+- [Support](#show-your-support)
 
 ## Preview
 
