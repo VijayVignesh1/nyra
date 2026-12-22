@@ -41,25 +41,30 @@ def main() -> None:
         )
         processes.append(backend)
 
-        # Start assistant-ui frontend
+        # Start Tauri desktop application
         frontend = subprocess.Popen(
-            ["npm", "run", "dev"],
+            ["npm", "run", "tauri", "dev"],
             cwd=frontend_dir,
         )
         processes.append(frontend)
 
         print("FastAPI: http://localhost:8000")
-        print("Assistant UI: http://localhost:5173")
+        print("Assistant UI: Desktop Application")
 
-        # Keep the main process alive
+        # Monitor processes
         while True:
-            for process in processes:
-                if process.poll() is not None:
-                    raise RuntimeError(
-                        f"Process {process.args!r} exited unexpectedly."
-                    )
-
             time.sleep(1)
+
+            # If Tauri closes, shut down the backend normally.
+            if frontend.poll() is not None:
+                print("\nDesktop application closed.")
+                break
+
+            # If FastAPI exits unexpectedly, shut down the application.
+            if backend.poll() is not None:
+                raise RuntimeError(
+                    f"FastAPI exited unexpectedly with code {backend.returncode}."
+                )
 
     except KeyboardInterrupt:
         print("\nShutting down personal assistant...")
@@ -74,4 +79,6 @@ def main() -> None:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill()
+                process.wait()
+
         print("Personal assistant shut down successfully.")
