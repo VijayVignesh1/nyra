@@ -51,6 +51,11 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/personal_assistant"]
+exclude = [
+    "src/personal_assistant/frontend/node_modules/**",
+    "src/personal_assistant/frontend/src-tauri/target/**",
+    "src/personal_assistant/frontend/src-tauri/node_modules/**",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

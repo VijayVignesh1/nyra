@@ -60,6 +60,10 @@ FRONTEND_DIR="$PROJECT_ROOT/src/personal_assistant/frontend"
 
 cd "$FRONTEND_DIR"
 npm ci --include=dev --include=optional
+
+echo "Building frontend..."
+npm run build
+
 cd "$PROJECT_ROOT"
 
 # Install Personal Assistant

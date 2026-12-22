@@ -14,13 +14,13 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 
 ## Table of Contents
 
-- [Demo](#demo)
-- [Features](#features)
+- [Preview](#preview)
+- [Features](#-features)
 - [Prequisites](#prequisites)
+- [PreInstallation](#pre-installation)
 - [Installation](#installation)
-- [Usage](#usage)
 - [Contributing](#contributing)
-- [License](#license)
+- [Support](#show-your-support)
 
 ## Preview
 
@@ -40,11 +40,67 @@ A privacy-focused personal AI assistant with long-term memory, semantic retrieva
 
 ## Prequisites
 - Python 3.11–3.13
-- Node.js: 22.x
-- npm: 10.8.2
+- Node.js: 22.x (Auto installed using install.sh)
+- npm: 10.8.2 (Auto installed using install.sh)
+- Rust + Cargo
 - Operating System
   - macOS 14 (Sonoma) or later
   - Linux
+
+## Pre Installation
+You need Python 3.11-3.13 and Rust + cargo before moving to the installation section.
+
+### Install Python
+Here's an example to install Python 3.11 if it's not available:
+```
+sudo apt update
+
+sudo apt install -y software-properties-common
+
+# Add deadsnakes repository
+sudo add-apt-repository ppa:deadsnakes/ppa
+
+# Update package information
+sudo apt update
+
+# Install Python 3.11 pip and virtual env support
+sudo apt install -y python3.11 python3.11-venv python3.11-dev
+
+# verify
+python3.11 --version
+```
+
+### Install Rust + Cargo
+```
+# Linux Binaries
+sudo apt update
+
+sudo apt install \
+  libwebkit2gtk-4.1-dev \
+  build-essential \
+  curl \
+  wget \
+  file \
+  libxdo-dev \
+  libssl-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  pkg-config \
+  libdbus-1-dev \
+  libgtk-3-dev
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# Follow the prompts for installations
+
+# Reload terminal environment
+source "$HOME/.cargo/env"
+
+# Verify 
+rustc --version
+cargo --version
+```
+
 
 ## Installation
 
