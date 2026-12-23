@@ -71,11 +71,43 @@ python3.11 --version
 ```
 
 ### Install Rust + Cargo
+#### Linux
 ```
 # Linux Binaries
 sudo apt update
 
 sudo apt install \
+  libwebkit2gtk-4.1-dev \
+  build-essential \
+  curl \
+  wget \
+  file \
+  libxdo-dev \
+  libssl-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  pkg-config \
+  libdbus-1-dev \
+  libgtk-3-dev
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# Follow the prompts for installations
+
+# Reload terminal environment
+source "$HOME/.cargo/env"
+
+# Verify 
+rustc --version
+cargo --version
+```
+
+#### MacOS
+```
+# Linux Binaries
+brew update
+
+brew install \
   libwebkit2gtk-4.1-dev \
   build-essential \
   curl \
@@ -122,7 +154,7 @@ git clone --recurse-submodules <repository-url>
 cd services/searcxng
 
 # create virtual environment
-python3 -m venv venv
+python3 -m venv .venv
 
 # install the required packages
 cd source

@@ -157,7 +157,6 @@ export const Thread: FC = () => {
         ["--composer-padding" as string]: "8px",
       }}
     >
-      <WelcomeSuggestions />
       <ThreadPrimitive.Viewport
         turnAnchor="top"
         data-slot="aui_thread-viewport"
@@ -169,6 +168,7 @@ export const Thread: FC = () => {
             isEmpty && "justify-center",
           )}
         >
+          <WelcomeSuggestions />
           <AuiIf condition={isNewChatView}>
             <ThreadWelcome />
           </AuiIf>
