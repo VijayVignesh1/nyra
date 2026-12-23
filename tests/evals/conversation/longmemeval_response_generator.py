@@ -8,13 +8,13 @@ from typing import Any
 
 import numpy as np
 
-from personal_assistant.memory.memory_builder import MemoryBuilder
-from personal_assistant.models.causalLM import causalLM
-from personal_assistant.models.embeddingModel import embeddingModel
-from personal_assistant.objects.memory import Memory
-from personal_assistant.objects.message import Message
-from personal_assistant.response.response_generator import ResponseGenerator
-from personal_assistant.retriever.retrieval import Retriever
+from nyra.memory.memory_builder import MemoryBuilder
+from nyra.models.causalLM import causalLM
+from nyra.models.embeddingModel import embeddingModel
+from nyra.objects.memory import Memory
+from nyra.objects.message import Message
+from nyra.response.response_generator import ResponseGenerator
+from nyra.retriever.retrieval import Retriever
 
 # Configuration
 MODEL_NAME = "gemma4:e2b"

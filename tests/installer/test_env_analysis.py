@@ -1,5 +1,5 @@
-from personal_assistant.installer.env_analysis import analyze_environment
-from personal_assistant.system.detector import detect_system_profile
+from nyra.installer.env_analysis import analyze_environment
+from nyra.system.detector import detect_system_profile
 
 
 def test_analyze_environment():

@@ -1,4 +1,4 @@
-from personal_assistant.system.os import detect_os, detect_os_architecture, detect_os_version
+from nyra.system.os import detect_os, detect_os_architecture, detect_os_version
 
 
 def test_detect_os():

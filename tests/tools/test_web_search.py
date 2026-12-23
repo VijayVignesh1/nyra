@@ -1,6 +1,6 @@
 import pytest
 
-from personal_assistant.tools.web_search import web_search
+from nyra.tools.web_search import web_search
 
 
 @pytest.mark.web

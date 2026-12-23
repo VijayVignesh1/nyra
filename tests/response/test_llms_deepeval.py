@@ -7,8 +7,8 @@ from deepeval import assert_test
 from deepeval.test_case import ConversationalTestCase, Turn
 from metrics import ContainsMetric
 
-from personal_assistant.models.causalLM import causalLM
-from personal_assistant.response.response_generator import ResponseGenerator
+from nyra.models.causalLM import causalLM
+from nyra.response.response_generator import ResponseGenerator
 
 
 def load_dataset(path: Path) -> list[dict]:

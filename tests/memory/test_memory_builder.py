@@ -4,9 +4,9 @@ from unittest.mock import patch
 import ollama
 import pytest
 
-from personal_assistant.memory.memory_builder import MemoryBuilder
-from personal_assistant.models.causalLM import causalLM
-from personal_assistant.models.embeddingModel import embeddingModel
+from nyra.memory.memory_builder import MemoryBuilder
+from nyra.models.causalLM import causalLM
+from nyra.models.embeddingModel import embeddingModel
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import pytest
 from fastapi.testclient import TestClient
 
-from personal_assistant.chat_api import app
+from nyra.chat_api import app
 
 
 class MockDatabase:

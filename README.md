@@ -1,30 +1,49 @@
 <p align="center">
-  <img src="docs/assets/personal_assistant_logo.jpg" width="50%" alt="Personal Assistant">
+  <img src="docs/assets/nyra_logo.jpg" width="50%" alt="Nyra">
 </p>
 
-![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?style=plastic&logo=python&logoColor=white)
-[![codecov](https://codecov.io/github/VijayVignesh1/personal_assistant/graph/badge.svg?token=0O7YQFLO46)](https://codecov.io/github/VijayVignesh1/personal_assistant)
-[![Pre-merge checks](https://github.com/VijayVignesh1/personal_assistant/actions/workflows/pre-merge.yml/badge.svg)](https://github.com/VijayVignesh1/personal_assistant/actions/workflows/pre-merge.yml)
-![GitHub Stars](https://img.shields.io/github/stars/VijayVignesh1/personal_assistant?style=plastic)
-![GitHub Issues](https://img.shields.io/github/issues/VijayVignesh1/personal_assistant?style=plastic)
-![Pull Requests](https://img.shields.io/github/issues-pr/VijayVignesh1/personal_assistant?style=plastic)
-![GitHub License](https://img.shields.io/github/license/VijayVignesh1/personal_assistant?style=plastic)
+<div align="center">
 
-A privacy-focused personal AI assistant with long-term memory, semantic retrieval, and local-first data storage, designed to evolve into a private multimodal assistant.
+
+## Your Personal Brain -  Remember. Connect. Understand. Evolve.
+
+A personal intelligence system that remembers what matters, connects what you know, and helps you think, learn, and do more.
+
+<br/>
+
+
+
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?style=plastic&logo=python&logoColor=white)
+[![codecov](https://codecov.io/github/VijayVignesh1/nyra/graph/badge.svg?token=0O7YQFLO46)](https://codecov.io/github/VijayVignesh1/nyra)
+[![Pre-merge checks](https://github.com/VijayVignesh1/nyra/actions/workflows/pre-merge.yml/badge.svg)](https://github.com/VijayVignesh1/nyra/actions/workflows/pre-merge.yml)
+![GitHub Stars](https://img.shields.io/github/stars/VijayVignesh1/nyra?style=plastic) </br>
+![GitHub Issues](https://img.shields.io/github/issues/VijayVignesh1/nyra?style=plastic)
+![Pull Requests](https://img.shields.io/github/issues-pr/VijayVignesh1/nyra?style=plastic)
+![GitHub License](https://img.shields.io/github/license/VijayVignesh1/nyra?style=plastic)
+
+</div>
 
 ## Table of Contents
 
 - [Preview](#preview)
-- [Features](#-features)
+- [Demo](#1-preview)
 - [Prequisites](#prequisites)
 - [PreInstallation](#pre-installation)
 - [Installation](#installation)
 - [Contributing](#contributing)
 - [Support](#show-your-support)
 
-## Preview
+## 🎬 Demos
 
-![Personal Assistant UI](docs/assets/personal-assistant_screenshot.png)
+### 1. Preview
+
+![Nyra UI](docs/assets/nyra_screenshot.png)
+
+### 2. Memory Recall
+![Memory Recall](docs/assets/nyra_demo_memory_recall.gif)
+
+### 3. Contextual Understanding
+![Contextual Understanding](docs/assets/nyra_demo_contextual_understanding.gif)
 
 ## ✨ Features
 
@@ -204,7 +223,7 @@ Verify it by going to:
 http://127.0.0.1:8888
 ```
 
-### Step 3: Setup and start personal_assistant
+### Step 3: Setup and start Nyra
 ```bash
 
 # Create virtual environment
@@ -219,10 +238,10 @@ source .venv/bin/activate
 
 # Install the packages
 # NOTE: You need to be inside this venv to run this
-personal-assistant-install
+nyra-install
 
 # Start the assistant
-personal-assistant
+nyra
 ```
 
 ## Contributing
@@ -231,7 +250,7 @@ Contributions are welcome! If you'd like to improve the project, fix bugs, or su
 
 1. **Install in development mode:**
    ```bash
-   personal-assistant-install --dev
+   nyra-install --dev
    ```
 
 2. **Run checks before submitting a PR:**

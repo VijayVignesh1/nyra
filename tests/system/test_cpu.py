@@ -1,4 +1,4 @@
-from personal_assistant.system.cpu import get_cpu_info
+from nyra.system.cpu import get_cpu_info
 
 
 def test_detect_cpus():

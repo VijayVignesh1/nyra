@@ -1,0 +1,180 @@
+import argparse
+import os
+import platform
+import subprocess
+import sys
+from importlib.metadata import version
+from pathlib import Path
+
+from nyra.installer.env_analysis import analyze_environment
+from nyra.installer.services import (
+    install_ollama,
+)
+from nyra.logging_config import setup_logger
+
+logger = setup_logger()
+
+VENV_PYTHON = Path(sys.executable)
+VENV_DIR = VENV_PYTHON.parent.parent
+UV_PATH = f"{VENV_DIR}/bin/uv"
+
+PACKAGE_NAME = "nyra"
+PACKAGE_VERSION = version(PACKAGE_NAME)
+
+def run(*args: str) -> None:
+    command = [
+        UV_PATH,
+        *args,
+        "--python",
+        str(VENV_PYTHON),
+    ]
+
+    subprocess.run(
+        command,
+        check=True,
+    )
+
+def install( dev: bool) -> None:
+
+    from nyra.system.detector import detect_system_profile
+    profile = detect_system_profile()
+    report = analyze_environment(profile)
+
+    if not report.supported:
+        logger.error("Errors: %s", report.errors)
+        logger.warning("Warnings: %s", report.warnings)
+        raise RuntimeError("Environment not supported")
+    elif report.warnings:
+        logger.warning("Warnings: %s", report.warnings)
+
+    logger.info("Environment is supported. Proceeding with installation...")
+
+    # Install ML dependencies
+    run("pip", "install", f"{PACKAGE_NAME}[ml]=={PACKAGE_VERSION}")
+
+    # Install NVIDIA-specific dependencies
+    if any(gpu.vendor == "NVIDIA" for gpu in profile.gpus):
+        run("pip", "install", f"{PACKAGE_NAME}[nvidia]=={PACKAGE_VERSION}")
+
+    # uninstall and reinstall torch with auto backend
+    run("pip", "uninstall", "-y", "torch", "torchvision", "torchaudio")
+    
+    run(
+        "pip", "install",
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "--torch-backend=auto",
+    )
+    # Install development dependencies if requested
+    if dev:
+        run("pip", "install", f"{PACKAGE_NAME}[dev]=={PACKAGE_VERSION}")
+
+    ollama_installed = install_ollama()
+
+    if not ollama_installed:
+        logger.error(
+            "Ollama is not installed. "
+            "Please install Ollama manually from https://ollama.com/download"
+        )
+    
+    logger.info("Installation completed successfully.")
+
+def update(dev: bool = False) -> None:
+
+    from nyra.system.detector import detect_system_profile
+    logger.info("Checking system environment...")
+
+    profile = detect_system_profile()
+    report = analyze_environment(profile)
+
+    if not report.supported:
+        logger.error("Errors: %s", report.errors)
+        logger.warning("Warnings: %s", report.warnings)
+        raise RuntimeError("Environment not supported")
+
+    if report.warnings:
+        logger.warning("Warnings: %s", report.warnings)
+
+    logger.info("Updating Nyra...")
+
+    # Upgrade core package and ML dependencies
+    run(
+        "python", "-m", "pip", "install",
+        "--upgrade",
+        f"{PACKAGE_NAME}[ml]=={PACKAGE_VERSION}"
+    )
+
+    # Upgrade NVIDIA dependencies
+    if any(gpu.vendor == "NVIDIA" for gpu in profile.gpus):
+        run(
+            "python", "-m", "pip", "install",
+            "--upgrade",
+            f"{PACKAGE_NAME}[nvidia]=={PACKAGE_VERSION}"
+        )
+
+    # Upgrade PyTorch
+    run(
+        "python", "-m", "pip", "install",
+        "--upgrade",
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "--torch-backend=auto",
+    )
+
+    # Development dependencies
+    if dev:
+        run(
+            "python", "-m", "pip", "install",
+            "--upgrade",
+            f"{PACKAGE_NAME}[dev]=={PACKAGE_VERSION}"
+        )
+
+    logger.info("Nyra updated successfully.")
+
+def main() -> None:
+
+    parser = argparse.ArgumentParser(
+        description="Nyra Installer"
+    )
+
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        help="Install development dependencies",
+    )
+
+    args = parser.parse_args()
+
+    # macOS: Never run the installer as root.
+    if platform.system() == "Darwin":
+        if os.geteuid() == 0:
+            logger.error(
+                "Please run the installer without sudo. "
+                "Homebrew and Docker Desktop must be installed "
+                "as your normal user."
+            )
+            sys.exit(1)
+
+        install(args.dev)
+        return
+
+    # Linux: Request root privileges if necessary.
+    if os.geteuid() != 0:
+        result = subprocess.run(
+            ["sudo", sys.executable, *sys.argv],
+            check=False
+        )
+
+        if result.returncode != 0:
+            logger.error("Installation failed with exit code: %s", result.returncode)
+            sys.exit(result.returncode)
+
+        return
+
+    install(args.dev)
+
+
+if __name__ == "__main__":
+    main()
