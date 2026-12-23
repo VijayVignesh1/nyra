@@ -1,4 +1,4 @@
-from personal_assistant.system.python import find_python_versions
+from nyra.system.python import find_python_versions
 
 
 def test_find_python_versions():

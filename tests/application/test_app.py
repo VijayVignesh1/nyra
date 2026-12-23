@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from personal_assistant.application.app import Application
-from personal_assistant.objects.memory import Memory
+from nyra.application.app import Application
+from nyra.objects.memory import Memory
 
 
 @pytest.fixture

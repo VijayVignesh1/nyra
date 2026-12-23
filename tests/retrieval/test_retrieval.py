@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 import pytest_asyncio
 
-from personal_assistant.models.base import BaseEmbeddingModel
-from personal_assistant.objects.memory import Memory
-from personal_assistant.retriever.retrieval import Retriever
+from nyra.models.base import BaseEmbeddingModel
+from nyra.objects.memory import Memory
+from nyra.retriever.retrieval import Retriever
 
 
 @pytest.fixture

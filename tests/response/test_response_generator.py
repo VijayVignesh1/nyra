@@ -2,8 +2,8 @@ from collections.abc import AsyncGenerator
 
 import pytest
 
-from personal_assistant.models.causalLM import causalLM
-from personal_assistant.response.response_generator import ResponseGenerator
+from nyra.models.causalLM import causalLM
+from nyra.response.response_generator import ResponseGenerator
 
 MODEL_NAME = "HuggingFaceTB/SmolLM2-135M-Instruct"
 

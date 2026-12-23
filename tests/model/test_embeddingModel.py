@@ -1,7 +1,7 @@
 
 import pytest
 
-from personal_assistant.models.embeddingModel import embeddingModel
+from nyra.models.embeddingModel import embeddingModel
 
 
 def test_embeddingModel_instance():

@@ -1,6 +1,6 @@
 import pytest
 
-from personal_assistant.system.gpu import get_gpus
+from nyra.system.gpu import get_gpus
 
 
 @pytest.mark.gpu

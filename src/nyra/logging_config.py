@@ -1,0 +1,16 @@
+import logging
+import os
+from pathlib import Path
+
+
+def setup_logger() -> logging.Logger:
+    DATA_DIR = Path.home() / ".local" / "share" / "nyra"
+    os.makedirs(DATA_DIR, exist_ok=True)
+    logging.basicConfig(
+        filename=DATA_DIR / "nyra.log",
+        level=logging.DEBUG,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        force=True
+    )
+
+    return logging.getLogger("nyra")

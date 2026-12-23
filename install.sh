@@ -9,7 +9,7 @@ VENV_DIR="$PROJECT_ROOT/.venv"
 PYTHON="$VENV_DIR/bin/python"
 
 echo "=================================="
-echo " Personal Assistant Installation"
+echo " Nyra Installation"
 echo "=================================="
 
 # Ensure pip is available
@@ -56,7 +56,7 @@ echo "npm: $(npm --version)"
 # Install frontend dependencies
 echo "Installing frontend dependencies..."
 
-FRONTEND_DIR="$PROJECT_ROOT/src/personal_assistant/frontend"
+FRONTEND_DIR="$PROJECT_ROOT/src/nyra/frontend"
 
 cd "$FRONTEND_DIR"
 npm ci --include=dev --include=optional
@@ -66,14 +66,14 @@ npm run build
 
 cd "$PROJECT_ROOT"
 
-# Install Personal Assistant
-echo "Installing Personal Assistant..."
+# Install Nyra
+echo "Installing Nyra..."
 "$VENV_DIR/bin/uv" pip install \
     --python "$PYTHON" \
     $PROJECT_ROOT --no-deps
 
-# Set the personal assistant home directory for frontend in the virtual environment
-echo "$PROJECT_ROOT/src/personal_assistant/frontend" \
+# Set the home directory for frontend in the virtual environment
+echo "$PROJECT_ROOT/src/nyra/frontend" \
     > "$VENV_DIR/frontend_path"
 
 # Install additional dependencies
@@ -128,9 +128,9 @@ echo " Installation completed!"
 echo "=================================="
 
 echo ""
-echo "To install Personal Assistant, run:"
-echo "personal-assistant-install"
+echo "To install Nyra, run:"
+echo "nyra-install"
 
 echo ""
-echo "To install Personal Assistant in developer mode, run:"
-echo "personal-assistant-install --dev"
+echo "To install Nyra in developer mode, run:"
+echo "nyra-install --dev"

@@ -1,0 +1,34 @@
+from nyra.system.cpu import get_cpu_info
+from nyra.system.gpu import get_gpus
+from nyra.system.memory import get_disk_info, get_memory_info
+from nyra.system.os import detect_os, detect_os_architecture, detect_os_version
+from nyra.system.python import find_python_versions
+from nyra.system.schema import SystemProfile
+
+
+def detect_system_profile() -> SystemProfile:
+    os_info = detect_os()
+    memory_info = get_memory_info()
+    disk_info = get_disk_info()
+    cpu_info = get_cpu_info()
+    gpu_list = get_gpus()
+    os_version = detect_os_version()
+    os_architecture = detect_os_architecture()
+    python_versions = find_python_versions()
+    return SystemProfile(
+        os=os_info,
+        os_version=os_version,
+        os_architecture=os_architecture,
+        memory=memory_info,
+        disk=disk_info,
+        cpu=cpu_info,
+        gpus=gpu_list,
+        python_versions=tuple(python_versions)
+    )
+
+def main() -> None:
+    system_profile = detect_system_profile()
+    print("System Profile:", system_profile)
+
+if __name__ == "__main__":
+    main()

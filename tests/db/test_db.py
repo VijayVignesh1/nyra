@@ -5,11 +5,11 @@ import uuid
 import numpy as np
 import pytest
 
-from personal_assistant.db.db import Database
-from personal_assistant.objects.episode import Episode
-from personal_assistant.objects.memory import Memory
-from personal_assistant.objects.message import Message
-from personal_assistant.objects.retrieved_context import RetrievedContext
+from nyra.db.db import Database
+from nyra.objects.episode import Episode
+from nyra.objects.memory import Memory
+from nyra.objects.message import Message
+from nyra.objects.retrieved_context import RetrievedContext
 
 
 @pytest.fixture

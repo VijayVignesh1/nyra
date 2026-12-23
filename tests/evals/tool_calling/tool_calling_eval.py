@@ -5,9 +5,9 @@ import mlflow
 import pyarrow.parquet as pq
 from mlflow.genai.scorers import ToolCallCorrectness, ToolCallEfficiency
 
-from personal_assistant.models.causalLM import causalLM
-from personal_assistant.response.response_generator import ResponseGenerator
-from personal_assistant.tools.web_search import web_search, web_search_tool
+from nyra.models.causalLM import causalLM
+from nyra.response.response_generator import ResponseGenerator
+from nyra.tools.web_search import web_search, web_search_tool
 
 logging.getLogger("mlflow.genai.utils.trace_utils").setLevel(logging.ERROR)
 

@@ -6,7 +6,7 @@ This section provides a high-level overview of the project's directory and file 
 
 ```
 [Project Root]/
-├── personal_assistant
+├── nyra
     ├── src/                # Main source code for the python implementation
         ├── frontend/       # Entire frontend UI implementation
         ├── application/    # Application class having the entire backend logic
@@ -58,7 +58,7 @@ This section provides a high-level overview of the project's directory and file 
 
 ### 3.1. Frontend
 
-Description: The main user interface for interacting with the system, allowing users to chat with the personal assistant.
+Description: The main user interface for interacting with the system, allowing users to chat with Nyra.
 
 
 ### 3.2 Application
@@ -123,9 +123,9 @@ Code Quality Tools: Ruff, mypy
 
 ## 6. Project Identification
 
-Project Name: Personal Assistant
+Project Name: Nyra
 
-Repository URL: [Personal Assistant Repo](https://github.com/VijayVignesh1/personal_assistant)
+Repository URL: [Nyra Repo](https://github.com/VijayVignesh1/nyra)
 
 Primary Contact/Team: Vijay Vignesh Prasad Rao
 

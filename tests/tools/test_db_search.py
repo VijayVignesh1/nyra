@@ -2,11 +2,11 @@ import uuid
 
 import pytest
 
-from personal_assistant.db.db import Database
-from personal_assistant.models.embeddingModel import embeddingModel
-from personal_assistant.objects.episode import Episode
-from personal_assistant.objects.message import Message
-from personal_assistant.tools.db_search import db_search
+from nyra.db.db import Database
+from nyra.models.embeddingModel import embeddingModel
+from nyra.objects.episode import Episode
+from nyra.objects.message import Message
+from nyra.tools.db_search import db_search
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-from personal_assistant.system.memory import get_disk_info, get_memory_info
+from nyra.system.memory import get_disk_info, get_memory_info
 
 
 def test_get_memory_info():

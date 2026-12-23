@@ -1,5 +1,5 @@
-from personal_assistant.system.detector import detect_system_profile
-from personal_assistant.system.schema import CPUInfo, DiskInfo, MemoryInfo
+from nyra.system.detector import detect_system_profile
+from nyra.system.schema import CPUInfo, DiskInfo, MemoryInfo
 
 
 def test_detect_system_profile():
