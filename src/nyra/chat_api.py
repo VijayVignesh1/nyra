@@ -57,6 +57,10 @@ class ChatRequest(BaseModel):
 class EpisodeRequest(BaseModel):
     episode_id: str
 
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ready"}
+
 @app.post("/api/is_episode")
 async def is_episode(request: EpisodeRequest, application: Application = Depends(get_application),) -> dict[str, bool]:  # noqa: B008
     episode = application.db.get_episode(request.episode_id)

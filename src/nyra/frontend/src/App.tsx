@@ -10,7 +10,12 @@ import { Thread } from
 
 import { backendAdapter } from "./backend-adapter";
 
+import { useBackendReady } from "./hooks/use-backend-ready";
+import { ModelLoadingView } from "@/components/assistant-ui/elements/model-loading-view";
+
+
 function App() {
+  const backendReady = useBackendReady();
   const runtime = useLocalRuntime(backendAdapter);
 
   const config = AuiConfig({
@@ -45,7 +50,7 @@ function App() {
   return (
     <AssistantRuntimeProvider runtime={runtime} config={config}>
       <main className="h-dvh">
-        <Thread />
+        {!backendReady ? <ModelLoadingView /> : <Thread />}
       </main>
     </AssistantRuntimeProvider>
   );

@@ -208,7 +208,7 @@ search:
   - json
 ```
 
-Add the config file to the env variable and start the server:
+Add the config file to the env variable and start the server. NOTE: This is only for verifying searcxng, tauri takes care of starting and stopping the server:
 
 ```
 export SEARXNG_SETTINGS_PATH="$PWD/config/settings.yml"
@@ -234,7 +234,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 # Install the cli
-./install.sh
+./install-dev.sh
 
 # Install the packages
 # NOTE: You need to be inside this venv to run this

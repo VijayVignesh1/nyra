@@ -18,28 +18,11 @@ def get_frontend_dir() -> Path:
 def main() -> None:
     """Launch the Nyra application."""
 
-    project_dir = Path(__file__).parent
     frontend_dir = get_frontend_dir()
 
     processes = []
 
     try:
-        # Start FastAPI backend
-        backend = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "uvicorn",
-                "chat_api:app",
-                "--host",
-                "127.0.0.1",
-                "--port",
-                "8000",
-                "--reload",
-            ],
-            cwd=project_dir,
-        )
-        processes.append(backend)
 
         # Start Tauri desktop application
         frontend = subprocess.Popen(
@@ -48,7 +31,6 @@ def main() -> None:
         )
         processes.append(frontend)
 
-        print("FastAPI: http://localhost:8000")
         print("Assistant UI: Desktop Application")
 
         # Monitor processes
@@ -59,12 +41,6 @@ def main() -> None:
             if frontend.poll() is not None:
                 print("\nDesktop application closed.")
                 break
-
-            # If FastAPI exits unexpectedly, shut down the application.
-            if backend.poll() is not None:
-                raise RuntimeError(
-                    f"FastAPI exited unexpectedly with code {backend.returncode}."
-                )
 
     except KeyboardInterrupt:
         print("\nShutting down Nyra...")
