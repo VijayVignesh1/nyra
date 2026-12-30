@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/nyra_logo.jpg" width="50%" alt="Nyra">
+  <img src="docs/assets/nyra_logo.jpeg" width="50%" alt="Nyra">
 </p>
 
 <div align="center">
 
 
-## Your Personal Brain -  Remember. Connect. Understand. Evolve.
+## Remember. Connect. Understand. Evolve.
 
 A personal intelligence system that remembers what matters, connects what you know, and helps you think, learn, and do more.
 
