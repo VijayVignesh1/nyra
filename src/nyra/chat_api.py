@@ -71,9 +71,7 @@ async def is_episode(request: EpisodeRequest, application: Application = Depends
 @app.post("/api/start_new_episode")
 async def start_new_episode(request: EpisodeRequest, application: Application = Depends(get_application),) -> dict[str, bool]:  # noqa: B008
     episode = application.start_new_episode(request.episode_id)
-    if episode:
-        return {"exists": True}
-    return {"exists": False}
+    return {"episode_id": str(episode.episode_id), "exists": True}
 
 @app.post("/api/close_episode")
 async def close_episode(request: EpisodeRequest, application: Application = Depends(get_application),) -> dict[str, bool]:  # noqa: B008
@@ -94,3 +92,22 @@ async def chat(message: ChatRequest, application: Application = Depends(get_appl
         generate(),
         media_type="text/plain"
     )
+
+@app.get("/api/episodes")
+async def list_episodes(application: Application = Depends(get_application),) -> list[dict[str, str]]:  # noqa: B008
+    episodes = application.db.get_all_episodes()
+    episode_ids = [{"episode_id": episode.episode_id} for episode in episodes]
+    return episode_ids
+
+
+@app.post("/api/episodes/{episode_id}")
+async def get_episode(episode_id: str, application: Application = Depends(get_application),) -> dict[str, str | bool | None]:  # noqa: B008
+    episode = application.db.get_episode(episode_id)
+    if not episode:
+        return {"episode_id": episode_id, "exists": None}
+    return {"episode_id": episode.episode_id, "exists": True}
+
+@app.get("/api/episodes/{episode_id}/messages")
+async def get_episode_messages(episode_id: str, application: Application = Depends(get_application),) -> list[dict[str, str]]:  # noqa: B008
+    messages = application.db.get_messages_by_episode(episode_id)
+    return [{"message_id": message.message_id, "episode_id": message.episode_id, "timestamp": message.timestamp, "role": message.role, "content": message.content} for message in messages]

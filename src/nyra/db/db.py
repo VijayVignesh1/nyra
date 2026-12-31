@@ -157,6 +157,22 @@ class Database:
         finally:
             self._close()
 
+    def get_all_episodes(self):
+        if not self.connection:
+            self._connect()
+        db = self.connection
+        assert db is not None, "Database connection is not established."
+        try:
+            cursor = db.execute('''
+                SELECT episode_id, started_at, ended_at
+                FROM episode;
+            ''')
+            rows = cursor.fetchall()
+            episodes = [Episode(episode_id=row[0], started_at=row[1], ended_at=row[2]) for row in rows]
+            return episodes
+        finally:
+            self._close()
+            
     def get_messages_by_episode(self, episode_id: str) -> list[Message]:
         """
         Retrieve all messages associated with a specific episode ID.
