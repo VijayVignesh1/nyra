@@ -21,7 +21,7 @@ MODEL_NAME = "gemma4:e2b"
 EMBEDDING_MODEL_NAME = "Qwen/Qwen3-Embedding-0.6B"
 
 INPUT_FILE = Path(__file__).resolve().parent / "../data/longmemeval_oracle.json"
-MEMORY_FILE = "longmemeval_memory.json"
+MEMORY_FILE = "../memory_builder/longmemeval_memory.json"
 OUTPUT_FILE = "longmemeval_response.json"
 
 TOP_N_MEMORIES = 10
@@ -289,10 +289,7 @@ async def main() -> None:
 
     conversations = load_json(INPUT_FILE)
 
-    # Step 1: Create and save memories.
-    await save_conversations(conversations)
-
-    # Step 2: Load generated memories.
+    # Load generated memories from memory_builder/ eval folder
     memory_data = load_json(MEMORY_FILE)
 
     # Step 3: Retrieve memories and generate responses.

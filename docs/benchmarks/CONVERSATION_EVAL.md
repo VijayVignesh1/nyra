@@ -1,7 +1,6 @@
 # Conversation Eval
 
 Model: gemma4:e2b
-Evaluation Judge Model: ggozad/prometheus2
 
 ## Method 1: Continuous Memory Updates After Every User Message
 
@@ -9,11 +8,13 @@ Evaluation Judge Model: ggozad/prometheus2
 
 ### Evaluation Results:
 
+**Evaluation Judge Model:** ollama:/ggozad/prometheus2
+
 **Correctness:** 0.20
 
-**Memory Groundedness:** 1.00
+**Memory Groundedness:** 1.0
 
-**Relevance to Query:** 1.00
+**Relevance to Query:** 1.0
 
 ## Method 2: End-of-Episode Memory Update with Duplicate Removal
 
@@ -21,8 +22,10 @@ Evaluation Judge Model: ggozad/prometheus2
 
 ### Evaluation Results
 
-**Correctness:** 0.50
+**Evaluation Judge Model:** openai gpt-6-luna
 
-**Relevance to Query:** 0.75
+**Correctness:** 0.2
 
-**Memory Groundedness:** 1.00
+**Relevance to Query:** 1.0
+
+**Memory Groundedness:** 0.8
