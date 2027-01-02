@@ -157,7 +157,7 @@ class Database:
         finally:
             self._close()
 
-    def get_all_episodes(self):
+    def get_all_episodes(self) -> list[Episode]:
         if not self.connection:
             self._connect()
         db = self.connection
